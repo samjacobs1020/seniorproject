@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Change a map's style</title>
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <script src="https://api.mapbox.com/mapbox-gl-js/v1.7.0/mapbox-gl.js"></script>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v1.7.0/mapbox-gl.css" rel="stylesheet" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.4.2/mapbox-gl-geocoder.min.js">
+    </script>
+    <link rel="stylesheet"
+        href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.4.2/mapbox-gl-geocoder.css"
+        type="text/css" />
+    <!-- Promise polyfill script required to use Mapbox GL Geocoder in IE 11 -->
+    <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
+    <style>
+        .legend {
+            background-color: #fff;
+            border-radius: 3px;
+            bottom: 30px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            font: 12px/20px 'Helvetica Neue', Arial, Helvetica, sans-serif;
+            padding: 10px;
+            position: absolute;
+            right: 10px;
+            z-index: 1;
+        }
+
+        .legend h4 {
+            margin: 0 0 10px;
+        }
+
+        .legend div span {
+            border-radius: 50%;
+            display: inline-block;
+            height: 10px;
+            margin-right: 5px;
+            width: 10px;
+        }
+        #menu {
+            position: absolute;
+            background: #fff;
+            padding: 10px;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        #menu {
+            background: #fff;
+            position: absolute;
+            z-index: 1;
+            top: 50px;
+            right: 10px;
+            border-radius: 3px;
+            width: 120px;
+            border: 1px solid rgba(0, 0, 0, 0.4);
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        #menu a {
+            font-size: 13px;
+            color: #404040;
+            display: block;
+            margin: 0;
+            padding: 0;
+            padding: 10px;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        #menu a:last-child {
+            border: none;
+        }
+
+        #menu a:hover {
+            background-color: #F8F8F8;
+            color: #404040;
+        }
+
+        #menu a.active {
+            background-color: #3887BE;
+            color: #FFFFFF;
+        }
+
+        #menu a.active:hover {
+            background: #3074A4;
+        }
+
+        .map-overlay label {
+            display: block;
+            margin: 0 0 10px;
+        }
+
+        .map-overlay input {
+            background-color: transparent;
+            display: inline-block;
+            width: 100%;
+            position: relative;
+            margin: 0;
+            cursor: ew-resize;
+        }
+    </style>
+    <div id="map"></div>
+    <div id="menu">
+        <label>For  2 0 1 0</label>
+        <input id="mapbox://styles/teamclimatechange/ck7mmjswq05091iqmhepljbs0" type="radio" name="rtoggle"
+            value="light" />
+        <label>For 2 0 1 1</label>
+        <input id="mapbox://styles/teamclimatechange/ck7mlpbqs03z61inyao1wu7sf" type="radio" name="rtoggle"
+            value="light" />
+        <label>For 2 0 1 2</label>
+        <input id="mapbox://styles/teamclimatechange/ck8fmvfha0eus1ik80ub4s7hg" type="radio" name="rtoggle"
+               value="light" />
+        <label>For 2 0 1 3</label>
+        <input id="mapbox://styles/teamclimatechange/ck8fn6ehm0ezn1ikoos11ox6m" type="radio" name="rtoggle"
+               value="light" />
+        <label>For 2 0 1 4</label>
+        <input id="mapbox://styles/teamclimatechange/ck8fn67s33mfv1irrvi81wgjs" type="radio" name="rtoggle"
+               value="light" />
+        <label>For 2 0 1 5</label>
+        <input id="mapbox://styles/teamclimatechange/ck8fn6150562g1jmokwmyl1et" type="radio" name="rtoggle"
+               value="light" />
+    </div>
+
+    <div id="total" class="legend">
+        <h4>total</h4>
+        <div><span style="background-color: #000000"></span>8013518</div>
+        <div><span style="background-color: #cc33ff"></span>6410814</div>
+        <div><span style="background-color: #ff0000"></span>4808110</div>
+        <div><span style="background-color: #ffff00"></span>3205407</div>
+        <div><span style="background-color: #ffffff"></span>1602703</div>
+    </div>
+
+    <div id="residential" class="legend" style="display: none;">
+        <h4>residential</h4>
+        <div><span style="background-color: #000000"></span>36700</div>
+        <div><span style="background-color: #cc33ff"></span>29360</div>
+        <div><span style="background-color: #ff0000"></span>22020</div>
+        <div><span style="background-color: #ffff00"></span>14680</div>
+        <div><span style="background-color: #ffffff"></span>7340</div>
+    </div>
+    <div id="commercial" class="legend" style="display: none;">
+        <h4>commercial</h4>
+        <div><span style="background-color: #000000"></span>2609714</div>
+        <div><span style="background-color: #cc33ff"></span>2087771</div>
+        <div><span style="background-color: #ff0000"></span>1565828</div>
+        <div><span style="background-color: #ffff00"></span>1043885</div>
+        <div><span style="background-color: #ffffff"></span>521942</div>
+    </div>
+    <div id="elec_prod" class="legend" style="display: none;">
+        <h4>elec_prod</h4>
+        <div><span style="background-color: #000000"></span>6222124</div>
+        <div><span style="background-color: #cc33ff"></span>4977699</div>
+        <div><span style="background-color: #ff0000"></span>3733274</div>
+        <div><span style="background-color: #ffff00"></span>2488849</div>
+        <div><span style="background-color: #ffffff"></span>1244424</div>
+    </div>
+    <div id="industrial" class="legend" style="display: none;">
+        <h4>industrial</h4>
+        <div><span style="background-color: #000000"></span>8013057</div>
+        <div><span style="background-color: #cc33ff"></span>6410445</div>
+        <div><span style="background-color: #ff0000"></span>4807834</div>
+        <div><span style="background-color: #ffff00"></span>3205222</div>
+        <div><span style="background-color: #ffffff"></span>1602611</div>
+    </div>
+    <div id="nonroad" class="legend" style="display: none;">
+        <h4>nonroad</h4>
+        <div><span style="background-color: #000000"></span>218490</div>
+        <div><span style="background-color: #cc33ff"></span>174792</div>
+        <div><span style="background-color: #ff0000"></span>131094</div>
+        <div><span style="background-color: #ffff00"></span>87396</div>
+        <div><span style="background-color: #ffffff"></span>43698</div>
+    </div>
+    <div id="onroad" class="legend" style="display: none;">
+        <h4>onroad</h4>
+        <div><span style="background-color: #000000"></span>125644</div>
+        <div><span style="background-color: #cc33ff"></span>100515</div>
+        <div><span style="background-color: #ff0000"></span>75386</div>
+        <div><span style="background-color: #ffff00"></span>50257</div>
+        <div><span style="background-color: #ffffff"></span>25128</div>
+    </div>
+    <div id="rail" class="legend" style="display: none;">
+        <h4>rail</h4>
+        <div><span style="background-color: #000000"></span>8772</div>
+        <div><span style="background-color: #cc33ff"></span>7017</div>
+        <div><span style="background-color: #ff0000"></span>5263</div>
+        <div><span style="background-color: #ffff00"></span>3508</div>
+        <div><span style="background-color: #ffffff"></span>1754</div>
+    </div>
+    <div id="cement" class="legend" style="display: none;">
+        <h4>cement</h4>
+        <div><span style="background-color: #000000"></span>862166</div>
+        <div><span style="background-color: #cc33ff"></span>689732</div>
+        <div><span style="background-color: #ff0000"></span>517299</div>
+        <div><span style="background-color: #ffff00"></span>344866</div>
+        <div><span style="background-color: #ffffff"></span>172433</div>
+    </div>
+    <div id="cmv" class="legend" style="display: none;">
+        <h4>cmv</h4>
+        <div><span style="background-color: #000000"></span>154066</div>
+        <div><span style="background-color: #cc33ff"></span>123252</div>
+        <div><span style="background-color: #ff0000"></span>92439</div>
+        <div><span style="background-color: #ffff00"></span>61626</div>
+        <div><span style="background-color: #ffffff"></span>30813</div>
+    </div>
+    <div id="airport" class="legend" style="display: none;">
+        <h4>airport</h4>
+        <div><span style="background-color: #000000"></span>8013518</div>
+        <div><span style="background-color: #cc33ff"></span>498479</div>
+        <div><span style="background-color: #ff0000"></span>373859</div>
+        <div><span style="background-color: #ffff00"></span>249239</div>
+        <div><span style="background-color: #ffffff"></span>124619</div>
+    </div>
+    <script>
+        mapboxgl.accessToken =
+            'pk.eyJ1IjoidGVhbWNsaW1hdGVjaGFuZ2UiLCJhIjoiY2s2bW1zajJ2MHJrbDNscHV2ODRzd2xxYiJ9.jESrFnWUIlN-mXdjVdiBBw';
+        // 初始化地图
+        var map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/teamclimatechange/ck7mmjswq05091iqmhepljbs0',
+            zoom: 4,
+            center: [-95, 40],
+
+        });
+        // layer 2010
+         map.on('load', function () {
+            map.addLayer({
+                'id': 'total',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.3tdj89ew',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+             map.addLayer({
+                 'id': 'residential',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.aqiw2myo',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.addLayer({
+                 'id': 'commercial',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.a9gnvz3k',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.addLayer({
+                 'id': 'elec_prod',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.9spck71a',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.addLayer({
+                 'id': 'industrial',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.2zurw35z',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.addLayer({
+                 'id': 'nonroad',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.77hlp34g',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.addLayer({
+                 'id': 'onroad',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.1cgsq85t',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.addLayer({
+                 'id': 'rail',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.cl90cjka',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.addLayer({
+                 'id': 'cement',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.do66um5a',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.addLayer({
+                 'id': 'cmv',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.4vq8hjzr',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.addLayer({
+                 'id': 'airport',
+                 'type': 'raster',
+                 'source': 'mapbox://teamclimatechange.7ceyqazm',
+                 'layout': {
+                     'visibility': 'none'
+                 }
+             });
+             map.setLayoutProperty('total', 'visibility', 'none');
+             map.setLayoutProperty('residential', 'visibility', 'none');
+             map.setLayoutProperty('commercial', 'visibility', 'none');
+             map.setLayoutProperty('elec_prod', 'visibility', 'none');
+             map.setLayoutProperty('industrial', 'visibility', 'none');
+             map.setLayoutProperty('nonroad', 'visibility', 'none');
+             map.setLayoutProperty('onroad', 'visibility', 'none');
+             map.setLayoutProperty('cement', 'visibility', 'none');
+             map.setLayoutProperty('rail', 'visibility', 'none');
+             map.setLayoutProperty('cmv', 'visibility', 'none');
+             map.setLayoutProperty('airport', 'visibility', 'none');
+        }); 
+        // layer for 2011
+        map.on('load', function () {
+            map.addLayer({
+                'id': 'total',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.9654q6at',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'residential',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.7ok8eahe',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'commercial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.djmmlfi0',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'elec_prod',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.9iwg42y1',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'industrial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.2mmrqqvk',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'nonroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.19j6pjcz',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'onroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.brurmhx8',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'rail',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.2qlebwdu',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cement',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.8dxznxvp',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cmv',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.5w22qqgg',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'airport',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.dhqy6db2',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.setLayoutProperty('total', 'visibility', 'none');
+            map.setLayoutProperty('residential', 'visibility', 'none');
+            map.setLayoutProperty('commercial', 'visibility', 'none');
+            map.setLayoutProperty('elec_prod', 'visibility', 'none');
+            map.setLayoutProperty('industrial', 'visibility', 'none');
+            map.setLayoutProperty('nonroad', 'visibility', 'none');
+            map.setLayoutProperty('onroad', 'visibility', 'none');
+            map.setLayoutProperty('cement', 'visibility', 'none');
+            map.setLayoutProperty('rail', 'visibility', 'none');
+            map.setLayoutProperty('cmv', 'visibility', 'none');
+            map.setLayoutProperty('airport', 'visibility', 'none');
+        });
+        // layer for 2012
+        map.on('load', function () {
+            map.addLayer({
+                'id': 'total',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.d790wary',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'residential',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.ccbhrffy',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'commercial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.3gaqsea3',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'elec_prod',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.a70no5g4',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'industrial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.22cwvwmb',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'nonroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.7ni5vl33',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'onroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.6bsj4ous',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'rail',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.c9w1tx0n',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cement',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.8a6xf0r8',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cmv',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.7fivv93z',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'airport',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.dswf83ml',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.setLayoutProperty('total', 'visibility', 'none');
+            map.setLayoutProperty('residential', 'visibility', 'none');
+            map.setLayoutProperty('commercial', 'visibility', 'none');
+            map.setLayoutProperty('elec_prod', 'visibility', 'none');
+            map.setLayoutProperty('industrial', 'visibility', 'none');
+            map.setLayoutProperty('nonroad', 'visibility', 'none');
+            map.setLayoutProperty('onroad', 'visibility', 'none');
+            map.setLayoutProperty('cement', 'visibility', 'none');
+            map.setLayoutProperty('rail', 'visibility', 'none');
+            map.setLayoutProperty('cmv', 'visibility', 'none');
+            map.setLayoutProperty('airport', 'visibility', 'none');
+        });
+        // layer for 2013
+        map.on('load', function () {
+            map.addLayer({
+                'id': 'total',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.3idwjsgl',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'residential',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.3zdek5hw',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'commercial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.2heywyfz',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'elec_prod',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.0xp3h125',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'industrial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.9vi1psde',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'nonroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.90xlhyy0',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'onroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.2msd7m6h',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'rail',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.1uk7ctzz',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cement',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.760tpunf',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cmv',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.45cu12sp',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'airport',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.bg0va9iy',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.setLayoutProperty('total', 'visibility', 'none');
+            map.setLayoutProperty('residential', 'visibility', 'none');
+            map.setLayoutProperty('commercial', 'visibility', 'none');
+            map.setLayoutProperty('elec_prod', 'visibility', 'none');
+            map.setLayoutProperty('industrial', 'visibility', 'none');
+            map.setLayoutProperty('nonroad', 'visibility', 'none');
+            map.setLayoutProperty('onroad', 'visibility', 'none');
+            map.setLayoutProperty('cement', 'visibility', 'none');
+            map.setLayoutProperty('rail', 'visibility', 'none');
+            map.setLayoutProperty('cmv', 'visibility', 'none');
+            map.setLayoutProperty('airport', 'visibility', 'none');
+        });
+        // layer for 2014
+        map.on('load', function () {
+            map.addLayer({
+                'id': 'total',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.776opmk6',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'residential',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.3ag0ibep',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'commercial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.64d69smf',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'elec_prod',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.10qnzucz',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'industrial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.8ykk0u2b',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'nonroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.b8pq7rm1',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'onroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.373ljdj6',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'rail',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.1r9k4hbe',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cement',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.aktqrhp4',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cmv',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.08ulczw5',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'airport',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.3jv6bsfw',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.setLayoutProperty('total', 'visibility', 'none');
+            map.setLayoutProperty('residential', 'visibility', 'none');
+            map.setLayoutProperty('commercial', 'visibility', 'none');
+            map.setLayoutProperty('elec_prod', 'visibility', 'none');
+            map.setLayoutProperty('industrial', 'visibility', 'none');
+            map.setLayoutProperty('nonroad', 'visibility', 'none');
+            map.setLayoutProperty('onroad', 'visibility', 'none');
+            map.setLayoutProperty('cement', 'visibility', 'none');
+            map.setLayoutProperty('rail', 'visibility', 'none');
+            map.setLayoutProperty('cmv', 'visibility', 'none');
+            map.setLayoutProperty('airport', 'visibility', 'none');
+        });
+        // layer for 2015
+        map.on('load', function () {
+            map.addLayer({
+                'id': 'total',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.4wgl54x5',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'residential',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.4m5mx7rc',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'commercial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.2pmxqjhm',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'elec_prod',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.4qcghmmw',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'industrial',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.644bnc9b',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'nonroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.caq3vgl6',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'onroad',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.3e8ak5i1',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'rail',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.aivytenp',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cement',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.3k3f8za3',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'cmv',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.dfzjyk3l',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.addLayer({
+                'id': 'airport',
+                'type': 'raster',
+                'source': 'mapbox://teamclimatechange.04meusmr',
+                'layout': {
+                    'visibility': 'none'
+                }
+            });
+            map.setLayoutProperty('total', 'visibility', 'none');
+            map.setLayoutProperty('residential', 'visibility', 'none');
+            map.setLayoutProperty('commercial', 'visibility', 'none');
+            map.setLayoutProperty('elec_prod', 'visibility', 'none');
+            map.setLayoutProperty('industrial', 'visibility', 'none');
+            map.setLayoutProperty('nonroad', 'visibility', 'none');
+            map.setLayoutProperty('onroad', 'visibility', 'none');
+            map.setLayoutProperty('cement', 'visibility', 'none');
+            map.setLayoutProperty('rail', 'visibility', 'none');
+            map.setLayoutProperty('cmv', 'visibility', 'none');
+            map.setLayoutProperty('airport', 'visibility', 'none');
+        });
+
+        //for search
+        var customData = {
+            'features': [{
+                'type': 'Feature',
+                'properties': {
+                    'title': 'Lincoln Park',
+                    'description': 'A northside park that is home to the Lincoln Park Zoo'
+                },
+                'geometry': {
+                    'coordinates': [-87.637596, 41.940403],
+                    'type': 'Point'
+                }
+            }, ],
+            'type': 'FeatureCollection'
+        };
+        // for search
+        function forwardGeocoder(query) {
+            var matchingFeatures = [];
+            for (var i = 0; i < customData.features.length; i++) {
+                var feature = customData.features[i];
+                // handle queries with different capitalization than the source data by calling toLowerCase()
+                if (
+                    feature.properties.title
+                    .toLowerCase()
+                    .search(query.toLowerCase()) !== -1
+                ) {
+                    matchingFeatures.push(feature);
+                }
+            }
+            return matchingFeatures;
+        }
+        // search specific
+        map.addControl(
+            new MapboxGeocoder({
+                accessToken: mapboxgl.accessToken,
+                localGeocoder: forwardGeocoder,
+                zoom: 14,
+                placeholder: 'Enter search e.g. Lincoln Park',
+                mapboxgl: mapboxgl
+            })
+        );
+        // change map
+        var layerList = document.getElementById('menu');
+        var inputs = layerList.getElementsByTagName('input');
+
+        function switchLayer(layer) {
+            var layerId = layer.target.id;
+            map.setStyle(layerId);
+        }
+        for (var i = 0; i < inputs.length; i++) {
+            inputs[i].onclick = switchLayer;
+        }
+
+        var totalColorLabel = document.getElementById('total');
+        var residentialColorLabel = document.getElementById('residential');
+        var commercialColorLabel = document.getElementById('commercial');
+        var elec_prodColorLabel = document.getElementById('elec_prod');
+        var industrialColorLabel = document.getElementById('industrial');
+        var nonroadColorLabel = document.getElementById('nonroad');
+        var onroadColorLabel = document.getElementById('onroad');
+        var railColorLabel = document.getElementById('rail');
+        var cementColorLabel = document.getElementById('cement');
+        var cmvColorLabel = document.getElementById('cmv');
+        var airportColorLabel = document.getElementById('airport');
+
+        // change layer
+        var toggleableLayerIds = ['total', 'residential', 'commercial', 'elec_prod', 'industrial', 'nonroad', 'onroad', 'rail', 'cement', 'cmv', 'airport'];
+        for (var i = 0; i < toggleableLayerIds.length; i++) {
+            var id = toggleableLayerIds[i];
+            var link = document.createElement('a');
+            link.href = '#';
+            link.className = 'active';
+            link.textContent = id;
+            link.onclick = function (e) {
+                var clickedLayer = this.textContent;
+                e.preventDefault();
+                e.stopPropagation();
+                map.setLayoutProperty('total', 'visibility', 'none');
+                map.setLayoutProperty('residential', 'visibility', 'none');
+                map.setLayoutProperty('commercial', 'visibility', 'none');
+                map.setLayoutProperty('elec_prod', 'visibility', 'none');
+                map.setLayoutProperty('industrial', 'visibility', 'none');
+                map.setLayoutProperty('nonroad', 'visibility', 'none');
+                map.setLayoutProperty('onroad', 'visibility', 'none');
+                map.setLayoutProperty('rail', 'visibility', 'none');
+                map.setLayoutProperty('cement', 'visibility', 'none');
+                map.setLayoutProperty('cmv', 'visibility', 'none');
+                map.setLayoutProperty('airport', 'visibility', 'none');
+                var visibility = map.getLayoutProperty(clickedLayer, 'visibility');
+                map.setLayoutProperty(clickedLayer, 'visibility', 'visible');
+                if   (clickedLayer == 'total'){
+                    totalColorLabel.style.display = 'block';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'residential'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'block';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'commercial'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'block';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'elec_prod'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'block';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'industrial'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'block';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'nonroad'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'block';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'onroad'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'block';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'rail'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'block';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'cement'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'block';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'cmv'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'block';
+                    airportColorLabel.style.display = 'none';
+                }
+                else if(clickedLayer == 'airport'){
+                    totalColorLabel.style.display = 'none';
+                    residentialColorLabel.style.display = 'none';
+                    commercialColorLabel.style.display = 'none';
+                    elec_prodColorLabel.style.display = 'none';
+                    industrialColorLabel.style.display = 'none';
+                    nonroadColorLabel.style.display = 'none';
+                    onroadColorLabel.style.display = 'none';
+                    railColorLabel.style.display = 'none';
+                    cementColorLabel.style.display = 'none';
+                    cmvColorLabel.style.display = 'none';
+                    airportColorLabel.style.display = 'block';
+                }
+            };
+
+            var layers = document.getElementById('menu');
+            layers.appendChild(link);
+        }
+
+
+        // click function
+        map.on('click', function (e) {
+            var dataPoints = map.queryRenderedFeatures(e.point, {
+                layers: ['data']
+            });
+            var data = dataPoints[0];
+            //generates popup onclick
+            var popup = new mapboxgl.Popup({
+                    offset: [0, -15]
+                })
+                .setLngLat(data.geometry.coordinates)
+                .setHTML('<h4><u>' + data.properties.title + '</u></h4><p><b>' + data.properties.popDesc +
+                data.properties.Population + '</p><p>' + data.properties.totDesc + data.properties.Total +
+                '</p><p>' + data.properties.percapDesc + data.properties.percap + '</b></p><p>' +
+                    data.properties.resDesc + data.properties.Residential +'(' + data.properties.resPerc + ')'+ '</p><p>'
+                    + data.properties.comDesc + data.properties.Commercial+'(' + data.properties.comPerc + ')'+ '</p><p>'
+                    + data.properties.elcDesc + data.properties.ElecProd +'('+ data.properties.elecPerc + ')'+ '</p><p>'
+                    + data.properties.indDesc + data.properties.Industrial +'('+ data.properties.indPerc + ')'+ '</p><p>'
+                    + data.properties.nonDesc + data.properties.Nonroad +'('+ data.properties.nonPerc + ')'+ '</p><p>'
+                    + data.properties.onrDesc + data.properties.Onroad +'('+ data.properties.onrPerc + ')'+ '</p><p>'
+                    + data.properties.ralDesc + data.properties.Rail +'('+ data.properties.ralPerc +  ')'+'</p><p>'
+                    + data.properties.cemDesc + data.properties.Cement +'('+ data.properties.cemPerc + ')'+ '</p><p>'
+                    + data.properties.cmvDesc + data.properties.CMV +'('+ data.properties.cmvPerc + ')'+ '</p><p>'
+                    + data.properties.airDesc + data.properties.Airport +'('+ data.properties.airPerc + ')'+ '</p>')
+                .addTo(map);
+
+        });
+    </script>
+</body>
+
+</html>
+
+
+
